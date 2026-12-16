@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+#
+# One-time setup: databases, .env files, dependencies, builds, migrations, and
+# 20,000 seeded CRM contacts. Then run bin/demo.
+#
+# Start the local PostgreSQL and Redis services with docker compose up -d --wait.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PGHOST=127.0.0.1 PGUSER=postgres PGPORT=15432
+unset PGHOSTADDR PGSERVICE PGSERVICEFILE PGOPTIONS
+
+step() { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
+
+step "PHP app (the CRM)"
+cd "$ROOT/apps/php"
+[ -f .env ] || cp .env.example .env
+composer install --no-interaction --no-progress
+grep -qE '^APP_KEY=.+' .env || php artisan key:generate --no-interaction
+[ -f database/database.sqlite ] || touch database/database.sqlite
+php artisan migrate --database=sqlite --path=database/migrations/sqlite --force --no-interaction
+
+step "Checking Redis and creating PostgreSQL databases"
+php <<'PHP'
+<?php
+try {
+    $redis = new Redis();
+    $redis->connect('127.0.0.1', 16379, 2);
+    $redis->ping();
+    $pg = new PDO('pgsql:host=127.0.0.1;port='.getenv('PGPORT').';dbname=postgres', 'postgres');
+} catch (Throwable $error) {
+    file_put_contents('php://stderr', $error->getMessage()."\nStart the demo services with docker compose up -d --wait.\n");
+    exit(1);
+}
+
+// The *_test databases are for the parity tests (apps/php/phpunit.parity.xml).
+$exists = $pg->prepare('SELECT 1 FROM pg_database WHERE datname = ?');
+foreach (['rosetta_crm', 'rosetta_go', 'rosetta_rust', 'rosetta_crm_test', 'rosetta_go_test', 'rosetta_rust_test'] as $db) {
+    $exists->execute([$db]);
+    if (! $exists->fetchColumn()) {
+        $pg->exec("CREATE DATABASE $db");
+    }
+}
+PHP
+
+php artisan migrate --database=crm --path=database/migrations/2026_12_07_000001_create_crm_tables.php --force --no-interaction
+php artisan db:seed --class=ContactSeeder --force --no-interaction
+
+# Migrate only the local databases above, independent of shell and .env overrides.
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+migrate_worker() (
+  cd "$scratch"
+  for db in "rosetta_$1" "rosetta_${1}_test"; do
+    env -i PATH="$PATH" HOME="$HOME" DATABASE_URL="postgres://postgres@127.0.0.1:$PGPORT/$db" "$2" migrate --force
+  done
+)
+
+step "Go app"
+cd "$ROOT/apps/go"
+[ -f .env ] || cp .env.example .env
+go build -o worker-go .
+grep -qE '^APP_KEY=.+' .env || ./worker-go key:generate
+migrate_worker go "$PWD/worker-go"
+
+step "Rust app"
+cd "$ROOT/apps/rust"
+[ -f .env ] || cp .env.example .env
+cargo build --locked --release --quiet
+grep -qE '^APP_KEY=.+' .env || ./target/release/rust-app key:generate
+migrate_worker rust "$PWD/target/release/rust-app"
+
+step "Done. Run bin/demo."

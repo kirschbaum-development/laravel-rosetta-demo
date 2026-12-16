@@ -1,0 +1,39 @@
+name: Demo
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: redis, pdo_pgsql, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/go/go.mod
+          cache-dependency-path: apps/go/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/rust
+      - run: docker compose up -d --wait
+      - run: CRM_CONTACTS=1500 bin/setup
+      - run: go test -mod=readonly ./...
+        working-directory: apps/go
+      - run: cargo test --locked --release --lib
+        working-directory: apps/rust
+      - run: vendor/bin/phpunit --fail-on-skipped --fail-on-empty-test-suite
+        working-directory: apps/php
+      - name: Compare PHP with both native workers
+        working-directory: apps/php
+        env:
+          ROSETTA_WORKER_GO: ${{ github.workspace }}/apps/go/worker-go
+          ROSETTA_WORKER_RUST: ${{ github.workspace }}/apps/rust/target/release/rust-app
+        run: vendor/bin/phpunit -c phpunit.parity.xml --fail-on-skipped --fail-on-empty-test-suite
