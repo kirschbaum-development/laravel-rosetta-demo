@@ -9,6 +9,14 @@ use Illuminate\Support\Facades\DB;
 require __DIR__.'/vendor/autoload.php';
 $app = require __DIR__.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+
+// This script runs outside Artisan. Make Cloud fail the command on exceptions.
+set_exception_handler(static function (Throwable $error): never {
+    fwrite(STDERR, 'Cloud demo command failed: '.$error::class.PHP_EOL);
+    report($error);
+    exit(1);
+});
+
 $db = DB::connection('crm');
 if (! config('app.cloud_demo') || ! $app->environment('production')
     || $db->getDriverName() !== 'pgsql' || $db->getDatabaseName() !== 'rosetta_smoke'
