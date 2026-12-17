@@ -1,6 +1,6 @@
 # Laravel Rosetta demo: one job, three workers
 
-Use [Rosetta](https://github.com/kirschbaum-development/laravel-rosetta) to run
+Use [Rosetta](https://github.com/kirschbaum-development/rosetta) to run
 the same Laravel job in PHP, Go and Rust. Pick a worker in the dashboard, then
 compare how long it takes to find duplicates among 20,000 generated contacts.
 You can check that all three produce exactly the same pairs and scores.
@@ -33,7 +33,7 @@ to keep your history. `docker compose stop` stops the services;
 ## How it works
 
 Only [the PHP app](apps/php/composer.json) needs Rosetta. `bin/setup` installs
-the [Packagist release](https://packagist.org/packages/kirschbaum-development/laravel-rosetta)
+the [Packagist release](https://packagist.org/packages/kirschbaum-development/rosetta)
 with Composer. You don't need a checkout of the package.
 
 The [controller](apps/php/app/Http/Controllers/DuplicatesController.php)

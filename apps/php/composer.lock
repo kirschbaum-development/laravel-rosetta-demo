@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fcd28c2627733e07a1f45cd800409c08",
+    "content-hash": "32ec071da3c4aca99b465bb5e1ea2437",
     "packages": [
         {
             "name": "brick/math",
@@ -1076,17 +1076,17 @@
             "published-time": "2026-08-24T17:13:22+00:00"
         },
         {
-            "name": "kirschbaum-development/laravel-rosetta",
-            "version": "v0.1.0",
+            "name": "kirschbaum-development/rosetta",
+            "version": "v0.3.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/kirschbaum-development/laravel-rosetta.git",
-                "reference": "3c38f0727dbb8c5dc007c177ef6e38e36fecf07e"
+                "url": "https://github.com/kirschbaum-development/rosetta.git",
+                "reference": "ae559ce34b86e4ba99b314b9bc8990205dfd7aaf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kirschbaum-development/laravel-rosetta/zipball/3c38f0727dbb8c5dc007c177ef6e38e36fecf07e",
-                "reference": "3c38f0727dbb8c5dc007c177ef6e38e36fecf07e",
+                "url": "https://api.github.com/repos/kirschbaum-development/rosetta/zipball/ae559ce34b86e4ba99b314b9bc8990205dfd7aaf",
+                "reference": "ae559ce34b86e4ba99b314b9bc8990205dfd7aaf",
                 "shasum": ""
             },
             "require": {
@@ -1102,8 +1102,12 @@
                 "php": "^8.3"
             },
             "require-dev": {
+                "aws/aws-sdk-php": "^3.0",
                 "orchestra/testbench": "^10.0|^11.0",
                 "phpunit/phpunit": "^11.0|^12.0"
+            },
+            "suggest": {
+                "aws/aws-sdk-php": "Required for the rosetta-sqs queue driver (^3.0)."
             },
             "bin": [
                 "bin/rosetta"
@@ -1138,11 +1142,11 @@
                 "rust"
             ],
             "support": {
-                "issues": "https://github.com/kirschbaum-development/laravel-rosetta/issues",
-                "source": "https://github.com/kirschbaum-development/laravel-rosetta/tree/v0.1.0"
+                "issues": "https://github.com/kirschbaum-development/rosetta/issues",
+                "source": "https://github.com/kirschbaum-development/rosetta/tree/v0.3.0"
             },
-            "time": "2026-12-16T10:48:34+00:00",
-            "published-time": "2026-12-16T10:48:44+00:00"
+            "time": "2026-12-17T20:42:03+00:00",
+            "published-time": "2026-12-17T20:45:55+00:00"
         },
         {
             "name": "laravel/agent-detector",
