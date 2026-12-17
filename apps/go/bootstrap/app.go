@@ -12,6 +12,7 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Routes:     laravel.Routes{Health: "/up"},
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
 		Jobs:       jobs.All,
@@ -26,6 +27,6 @@ func configure(cfg *config.Config, env *config.Env) {
 		cfg.Database.Connections = map[string]config.Connection{}
 	}
 	cfg.Database.Connections["crm"] = config.Connection{
-		URL: env.String("CRM_DATABASE_URL", "postgres://postgres@127.0.0.1/rosetta_crm"),
+		URL: env.String("CRM_DATABASE_URL", env.String("DATABASE_URL", "postgres://postgres@127.0.0.1/rosetta_crm")),
 	}
 }

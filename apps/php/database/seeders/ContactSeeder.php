@@ -50,7 +50,7 @@ class ContactSeeder extends Seeder
         $this->command?->info(number_format($count).' contacts seeded.');
     }
 
-    private function insertContacts(Connection $db, int $count): void
+    public function insertContacts(Connection $db, int $count): void
     {
         $now = now();
         $rows = [];

@@ -13,7 +13,7 @@ fn database(env: &Env) -> Database {
         .apply_env(env);
 
     // The PHP CRM's database, read and written by the duplicate search.
-    let crm_url: Option<String> = env.get("CRM_DATABASE_URL");
+    let crm_url: Option<String> = env.get("CRM_DATABASE_URL").or_else(|| env.get("DATABASE_URL"));
     database.add_connection(
         "crm",
         ConnectionConfig::new(crm_url.unwrap_or_else(|| "postgres://postgres@127.0.0.1/rosetta_crm".to_owned())),

@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'demo_password_hash' => env('ROSETTA_DEMO_PASSWORD_SHA256'),
+    'cloud_demo' => env('ROSETTA_CLOUD_DEMO', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

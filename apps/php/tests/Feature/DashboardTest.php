@@ -34,6 +34,19 @@ class DashboardTest extends TestCase
         $this->assertDatabaseCount('dedupe_runs', 3, 'crm');
     }
 
+    public function test_private_demo_denies_access_without_a_password_and_protects_writes(): void
+    {
+        config(['app.cloud_demo' => true, 'app.demo_password_hash' => null]);
+        $this->get('/')->assertUnauthorized();
+        config(['app.demo_password_hash' => hash('sha256', 'test-secret')]);
+        $this->get('/duplicates/state')->assertUnauthorized();
+        $this->post('/duplicates', ['engine' => 'php'])->assertUnauthorized();
+        $this->post('/duplicates/clear')->assertUnauthorized();
+        $this->withBasicAuth('rosetta', 'incorrect')->get('/')->assertUnauthorized();
+        $this->withBasicAuth('rosetta', 'test-secret')->get('/')->assertOk();
+        $this->assertDatabaseCount('dedupe_runs', 0, 'crm');
+    }
+
     public function test_a_queue_failure_does_not_block_clearing_or_reseeding(): void
     {
         $this->partialMock(\Rosetta\Rosetta::class)
